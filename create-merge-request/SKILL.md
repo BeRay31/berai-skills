@@ -1,6 +1,6 @@
 ---
 name: create-merge-request
-description: Create a GitLab merge request or GitHub pull request from committed changes. Trigger on "create an MR", "open a PR", "make a merge request", "create a pull request", or "push and create review".
+description: Create a GitLab merge request or GitHub pull request from committed changes, or update the description of an existing review. Use for requests to open a PR or MR, push and create a review, or rewrite its description.
 metadata:
   requires:
     - skill:repo-info
@@ -13,7 +13,7 @@ Create a review with a description grounded in the complete diff and verificatio
 
 ## Use when
 
-The user asks to create an MR or PR, or push changes and open a review. Use `repo-info` for existing review status, CI, logs, and review lists.
+Use this skill for new reviews and requested description edits. Use `repo-info` for existing review status, CI, logs, and review lists.
 
 ## Prerequisites
 
@@ -24,11 +24,11 @@ git remote -v
 
 Select the platform from the review's target remote. Use `glab` for GitLab and `gh` for GitHub. Verify authentication with `glab auth status` or `gh auth status` for that platform.
 
-Confirm the source branch, target branch, and target repository. Invoke `repo-info` to check for an existing review of the source branch before creating one. If a review exists, report it rather than creating a duplicate.
+Confirm the source branch, target branch, and target repository. Use `repo-info` to find the review. For a creation request, report an existing match. For a description edit, read the current body and preserve the author's context and evidence.
 
 ## Procedure
 
-1. Review all changes and commit messages against the target branch. Complete the repository's verification checks. Stage only the intended files, commit them using the repository's conventions, and push the source branch when authorized.
+1. Review all changes and commit messages against the target branch. Check verification results for the reviewed head. For a new review, complete the repository’s checks, stage the intended files, commit them using the repository’s conventions, and push when authorized. A description-only update uses the published commits.
 
    ```bash
    git diff <target>...HEAD
@@ -36,11 +36,11 @@ Confirm the source branch, target branch, and target repository. Invoke `repo-in
    git push -u origin HEAD
    ```
 
-2. When the diff changes CLI behavior, a TUI, a frontend, or architecture, invoke `capture-review-evidence`. Keep its artifact paths and description-ready snippets. A documentation-only change needs no runtime screenshots. If the prerequisite skill is unavailable, report the missing dependency and any evidence gap.
+2. Check the diff for workflow, database, UI, CLI, or architecture changes. Use `capture-review-evidence` for the affected areas. Reuse earlier evidence when it still demonstrates the change on the same base and head. If evidence is missing, say what remains unverified.
 
-3. Read [DESCRIPTION.md](DESCRIPTION.md) and write the title and body. Incorporate the relevant evidence beside the change it demonstrates. Store the body outside the repository with `BODY="$(mktemp)"`. Distinguish completed checks from unverified behavior.
+3. Use the plain-language guidance and section choices in [DESCRIPTION.md](DESCRIPTION.md). Put each piece of evidence beside the change it demonstrates. Store the body outside the repository with `BODY="$(mktemp)"`.
 
-4. Create the review with the chosen platform. Specify the confirmed source and target branches.
+4. Publish the requested change. For an existing description, edit only the body with `gh pr edit <number> --body-file "$BODY"` or `glab mr update <iid> --description "$(cat "$BODY")"`. For a new review, specify the confirmed source and target branches.
 
    ```bash
    # GitLab
@@ -52,7 +52,7 @@ Confirm the source branch, target branch, and target repository. Invoke `repo-in
      --title "Title" --body-file "$BODY"
    ```
 
-5. Invoke `repo-info` to confirm the review URL, source branch, target branch, and head commit. Report the URL and verification results. Retain evidence until the description contains the required snippets and authorized uploads; then use the cleanup procedure from `capture-review-evidence`.
+5. Read back the published description. Use `repo-info` to confirm the URL, source branch, target branch, and head commit. Report the URL and verification results. Retain evidence until the description contains the required snippets and authorized uploads, then use the cleanup procedure from `capture-review-evidence`.
 
 ## Creation options
 
@@ -68,4 +68,4 @@ Prefer the evidence-based description over `--fill`. GitLab `--fill` also enable
 
 ## Verification
 
-Done when the intended commits are pushed, the review targets the confirmed repository and branch, the body covers the complete diff, and missing evidence or unverified behavior is disclosed.
+Verify that the published body matches the intended text, covers the diff against the confirmed target, and identifies any missing evidence.

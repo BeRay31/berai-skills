@@ -1,6 +1,6 @@
 ---
 name: capture-review-evidence
-description: Capture matched before/after evidence for CLI, terminal UI, frontend, or architecture changes. Trigger on "capture review evidence", "before/after screenshots", "demonstrate this behavior change", or requests to add evidence to an existing MR or PR.
+description: Capture before-and-after evidence for changes to workflows, database schemas or data, user interfaces, CLI behavior, or architecture. Use when preparing evidence for a new or existing PR or MR.
 metadata:
   requires: []
 ---
@@ -23,9 +23,17 @@ The user asks to demonstrate a change, prepare evidence for a review, or update 
 
 `<skill-dir>` is the absolute skill directory reported by the skill tool. Every helper invocation starts with that path. Pass `-C <repo>` instead of changing directories. Do not assign the helper path to a shell variable, add environment-variable prefixes, or run it through `bash`. Use `help <command>` for command details instead of reading the helper source.
 
-Classify the diff and choose a shared scenario for each changed behavior, including affected error and edge paths. Run captures from the review checkout. Compare the merge-base worktree with the current checkout using the same inputs, environment, and dimensions. Pass `--setup` only when both trees need the same build or install command.
+Read the diff against the review's target branch. Check which of these changes a reviewer needs to see:
+
+- **Workflow.** Follow the same task before and after the change. Record who starts it, what happens, and where it ends. Capture a rejection or retry when it explains the change. Use a flowchart or sequence diagram when several steps, actors, or states are easier to follow visually.
+- **Database.** Compare schema definitions and migrations, including data-only updates. Summarize the affected tables, columns, or rows and what happens to existing records. Identify any backfill or required deployment order. Use a relationship diagram when it clarifies a changed link between tables. Distinguish reading SQL from observing its effect on a test database.
+- **UI.** Capture the same screen before and after with matching data, state, and viewport. Include an error or empty state when it demonstrates the fix. Caption each pair with the difference a user can see or act on.
+
+Run captures from the review checkout. Compare the merge-base worktree with the current checkout using the same inputs and environment. Pass `--setup` only when both trees need the same build or install command.
 
 Inspect every text diff, image, and local cast. Confirm the intended state and remove secrets or personal data before sharing. Render and inspect each Mermaid block. Return the artifact directory, scenario commands, and description-ready snippets. Explain missing evidence and capture limits.
+
+Follow the plain-language principles of [ISO 24495-1:2023](https://www.iso.org/standard/78907.html) for captions, diagram labels, and evidence summaries. Name the task and observed result so a reviewer can find the evidence and judge what it shows. Keep exact identifiers where the reviewer needs to look something up.
 
 If a tool timeout backgrounds a helper command, wait for its output instead of running it again. Write scenario scripts into `OUT` with the file-write tool, not shell heredocs. Upload and cleanup only when authorized.
 

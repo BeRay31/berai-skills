@@ -2,14 +2,14 @@
 
 Write for a reviewer who has not seen the conversation. They should be able to tell from the title and body alone what changed, why, and how it was verified. Read the full diff against the target branch (`git diff <target>...HEAD`) and every commit message first.
 
-## Orwell's rules
+## Plain language by default
 
-When writing, use the writing rules from Orwell, 1946. These govern prose: docs, PR text, messages. Never touch code or technical terms; swap in everyday words only where precision survives.
-1. Never use a metaphor, simile or other figure of speech which you are used to seeing in print.
-2. Never use a long word where a short one will do.
-3. If it is possible to cut a word out, always cut it out.
-4. Never use the passive where you can use the active.
-5. Never use a foreign phrase, a scientific word or a jargon word if you can think of an everyday English equivalent.
+Use [ISO 24495-1:2023](https://www.iso.org/standard/78907.html) as the writing standard for titles, descriptions, diagram labels, captions, and evidence summaries. Write for the people reviewing this change:
+
+- Give them what they need. Name the affected person, task, and outcome.
+- Make it easy to find. Lead with the reason for the change. Put evidence beside the behavior it explains and use headings that name the topic.
+- Make it easy to understand. Use familiar words and active verbs. Explain unfamiliar terms on first use and keep exact command, column, and API names where precision matters.
+- Make it easy to act. State any choice the reviewer needs to make and what each option would mean.
 
 ## Title
 
@@ -18,14 +18,18 @@ When writing, use the writing rules from Orwell, 1946. These govern prose: docs,
 
 ## Body
 
-1. **Why**: the problem or goal, in one or two sentences. Link a reviewer-accessible issue or ticket when it adds context.
-2. **What changed**: a short bullet per logical change, each with the smallest view that makes it clear (see below) and its before/after evidence from `capture-review-evidence` when it changes CLI, TUI, frontend, or architecture. A one-line fix needs no view.
-3. **Verification**: the relevant commands run and their results, plus anything left unverified.
-4. **Review notes** (optional): where to start reading, risky spots, follow-ups.
+Open every description with **Why this PR exists**. In one or two sentences, say who faces the problem, what happens today, and what the change lets them do. Use MR terminology on GitLab.
 
-Write in terms of the change and its evidence. Translate acceptance criteria into plain language; keep internal execution details (Bead IDs, Task-SME tiers, gates, review waves, run IDs, and diff budgets) in the tracker or handoff rather than the review body. Describe a test's result, not the workflow step that produced it.
+Read the diff and choose only the sections that apply. Use a short paragraph for a small fix.
 
-Done when every bullet maps to real hunks in the diff, every hunk is covered by a bullet, and no section restates another or reports internal process bookkeeping.
+| Section | What to include |
+|---|---|
+| Workflow | Walk through the same task before and after the change. Show who acts, what happens, and where the flow ends. Include a diagram or a failure path when it clarifies the change. |
+| Database changes | Summarize changed tables, columns, or stored data in a compact before-and-after table. Describe the effect on existing rows and any required backfill or deployment order. Add a relationship diagram when it helps. |
+| UI changes | Put matched screenshots next to a caption that says what users can now see or do. If a capture is missing, describe what still needs to be checked. |
+| Reviewer decision | When the reviewer has a real choice, ask a specific question. Explain the current behavior, the proposed alternative, and the practical consequence. |
+
+Cover other meaningful changes, including CLI behavior, where relevant. Close with verification: what you checked, what happened, and anything still unverified. Distinguish your own checks from results reported by others. Omit empty headings.
 
 ## Views
 
