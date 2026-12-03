@@ -9,7 +9,9 @@ description: Build or extend a feature in an existing backend, from a new API en
 
 Start with the observable request. Who initiates the operation, what may they act on, what changes durably, and how will the caller recognize success or failure? Trace one nearby feature from its caller through the mounted route or worker to the database and tests. Check the repository instructions, API contract, existing schema, permission policy, CI, and relevant runbook. Use the evidence to settle questions the code already answers.
 
-Look for an existing operation, query, validator, platform facility, or installed dependency that meets the need. Extend it where its semantics fit. Choose the smallest change that preserves the contract, data integrity, and verification. A shorter diff that drops a permission check or leaves a replay unsafe is unfinished.
+Look for an existing operation, query, validator, platform facility, or installed dependency that meets the need. Compare its inputs, results, errors, transaction boundary, and side effects with the caller's contract. Reuse an existing owner when the business rule should change for all its callers. Keep distinct policies explicit, even when their queries look alike.
+
+Use clear domain names and simplify local control flow within the requested change. If an extraction, move, or consolidation would improve ownership, use **AskUser** unless the user already approved it. Name the source and proposed destination, affected routes or workers, the tradeoff, and how you would verify each caller's behavior. Recommend an option and wait before restructuring.
 
 For a consequential gap, use **AskUser**, one question at a time. Explain what the code establishes, offer a recommendation and its tradeoff, and wait before implementing the dependent behavior. If the client lacks a question picker, ask the same single question in chat. For example:
 
@@ -31,12 +33,16 @@ For an implementation walkthrough covering a new persisted feature and an existi
 
 ## Check the failure that matters
 
+Use a comment when the implementation alone cannot explain a constraint, such as why a provider call must follow commit or why older rows still need a fallback. Remove stale narration in touched lines. Preserve required API docs, directives, attribution, and valid rationale.
+
 - **Writes.** State what must remain true under retries or simultaneous requests. Pick an existing uniqueness constraint, conditional update, lock, or idempotency mechanism that enforces it. Keep external effects outside replayable database transactions. Where commit or provider acceptance is uncertain, reconcile the original operation before issuing another one.
 - **Async work.** Establish acknowledgement, retry ownership, and how abandoned work becomes recoverable. A retry should resume from durable state. Verify the boundary between applying the effect and recording completion. See the [duplicate webhook and lost reply walkthroughs](references/go-shipping.md).
 - **Schema changes.** Make mixed-version reads and writes work across rollout. Rehearse the upgrade on representative existing rows, including a rerun after partial progress. Remove an old representation after older readers and writers have retired. See the [two-version migration exercise](references/nir-api.md).
 - **Operations.** Trace new configuration through the host's loader and deployment settings. Identify a feature-specific failure signal, a safe correlation identifier, and a recovery action. For a provider timeout, show how to locate the pending operation and distinguish confirmed rejection from acceptance with a lost reply. Keep tokens and sensitive payloads out of diagnostics.
 
 ## Prove and deliver the change
+
+Inspect the existing route, service, and integration cases and their fixtures. Identify which plausible regression could still pass them. Extend a nearby case or add focused coverage for that gap. A one-line permission change can warrant a denied request. A repository method rename already exercised through the route needs only the existing checks.
 
 For a new persisted endpoint, run a request through the mounted route against a disposable database. Assert the response status and serialized fields, then independently read the persisted effect. Exercise the relevant denial or rollback path and check the database afterward. Isolated service tests help pinpoint a defect. The mounted test also catches missing registrations, middleware, serialization, and transaction wiring. Exercise relevant races or replay paths with overlapping operations or injected failure.
 

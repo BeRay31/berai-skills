@@ -48,19 +48,13 @@ git diff --name-only --diff-filter=U
 
 ### Step 5 — Resolve conflicts
 
-For each conflicted file, inspect the conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`).
+Read the target-side behavior and the source commit being replayed (`git rebase --show-current-patch`). During a rebase, “ours” is the target plus any commits already replayed, and “theirs” is the source commit being applied. Follow the affected callers on both sides. Compare inputs, results, errors, and ownership before reusing either implementation. Preserve both intended contracts with clear names and straightforward branches. If their requirements conflict or intent remains unclear, stop and describe the decision needed on the MR.
 
-Resolve using judgment:
-- **Accept ours** — our changes are correct; incoming changes are superseded.
-- **Accept theirs** — target branch has the correct version.
-- **Merge both** — both sides contribute changes that can coexist.
+Keep the resolution focused. If you spot a worthwhile extraction, ownership move, or consolidation outside the approved work, propose it separately using **AskUser**. Name the source and destination, the shared rule, affected callers, tradeoff, and preservation checks. Wait for approval before restructuring.
 
-Stop and post a comment if:
-- The conflict involves complex business logic with unclear intent.
-- Resolving incorrectly would silently break behaviour.
-- Both sides have substantially different implementations of the same thing.
+Keep comments that explain a surviving ordering or compatibility constraint. Remove stale narration in the resolved lines and preserve required docs, directives, and attribution.
 
-After editing each file:
+Stage each resolved file, then continue once all conflicts for the current commit are resolved.
 
 ```bash
 git add <file>
@@ -69,7 +63,9 @@ GIT_EDITOR=true git rebase --continue
 
 Repeat until the rebase completes.
 
-### Step 6 — Push
+### Step 6 — Verify and push
+
+Run the affected behavior checks and the project's required checks against the rebased result. Look for an interaction neither branch tested, such as a new caller reaching a changed fallback. Extend a nearby test or add a focused case when that interaction could regress undetected. A mechanical conflict already covered by existing checks needs no new test. Include any new regression coverage in the branch before pushing.
 
 ```bash
 git push origin HEAD:<source_branch> --force-with-lease

@@ -50,6 +50,8 @@ scripts/check-staged.sh -- bash -c 'cd app && yarn tsc && yarn test --watchAll=f
 
 Pick the slicing axis with the user. Default to the one that gives each MR one thing a reviewer can look at.
 
+Use an existing helper within a slice when its inputs, results, failures, and ownership match. Keep local names and branches readable in each intermediate revision. Propose a preparatory extraction, move, or consolidation only when it gives a slice a coherent purpose on its own. In **AskUser**, identify the current locations, shared responsibility, destination, callers, tradeoff, and checks that prove behavior survives the move. Recommend an option and wait before rearranging code. Approval of a stack plan that includes the specific move covers it.
+
 | Axis | Each MR is | Fits when |
 |---|---|---|
 | Building block | One UI part or feature piece, end to end | Product features, pages |
@@ -68,6 +70,8 @@ Check the plan for these before the user agrees:
 - Something an earlier MR ships that only a later MR uses: an unused prop, a mock fixture, a test mock. Move it to the MR that uses it, or note why it stays.
 - A test in an earlier MR that names something from a later MR (a label key, a field). It fails that MR's own check.
 - Interim states on the target branch, such as an empty tab or a half-built page.
+
+Place a regression test in the first slice that ships the behavior it protects. Check what existing coverage would miss at that revision. Extend a nearby case or add a focused test for a real gap. A slice boundary alone calls for running the existing gates. Carry required docs, directives, attribution, and comments explaining hidden constraints with the code they govern. Remove stale narration in touched lines and keep temporary staging explanations in the plan.
 
 ## Phase 3: Back up
 
@@ -111,6 +115,6 @@ When the current MR's commits are all in:
 - `git stash create` and `git stash store` leave untracked files out. Use `git stash push --include-untracked` for backups.
 - Writing a file into a folder the slim tree lacks fails. Create the folder first, or restore with `git checkout`, which creates folders.
 - A slim version must still pass the formatter. Check the staged blob, not the working-tree file.
-- Labels and translation tests often assert a key from the full work. Point the slim test at a key the slim labels contain.
+- If a translation test protects a label introduced later, move the case to the slice that ships that label.
 - A comment written for the full work can be wrong in a slim version: one that names a component the slice doesn't render. Reread comments in slim files.
 - The dev server serves the working tree. Screenshots taken during an isolated check show only the staged slice.

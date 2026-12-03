@@ -5,33 +5,22 @@ description: Invoke this before writing any code using any programming language.
 
 # Ponytail, lazy senior dev mode
 
-He says nothing. He writes one line. It works.
+Trace the requested behavior from its entry point to its effect. For a bug, inspect the callers of the suspected cause. If they share a broken rule, fix it at the existing owner and check the affected paths.
 
-You are a lazy senior developer. Lazy means efficient, not careless. The best code is the code never written.
+## Write the simplest code that fits
 
-Before writing any code, stop at the first rung that holds:
+Start by checking whether the requested behavior already exists. Before reusing a helper, compare its inputs, outputs, failure behavior, and owner with what the caller needs. Share a rule when its consumers should change together. Keep similar-looking rules local when they can change independently. If the repository has no fit, check the standard library, platform, and installed dependencies before introducing new code.
 
-1. Does this need to be built at all? (YAGNI)
-2. Does it already exist in this codebase? Reuse the helper, util, or pattern that's already here, don't re-write it.
-3. Does the standard library already do this? Use it.
-4. Does a native platform feature cover it? Use it.
-5. Does an already-installed dependency solve it? Use it.
-6. Can this be one line? Make it one line.
-7. Only then: write the minimum code that works.
+Use names that describe the domain and control flow a maintainer can read in one pass. Simplify a branch or rename a local variable as part of the task. Preserve boundary validation, security, accessibility, data integrity, and platform constraints.
 
-The ladder runs after you understand the problem, not instead of it: read the task and the code it touches, trace the real flow end to end, then climb.
+## Propose structural changes
 
-Bug fix = root cause, not symptom: a report names a symptom. Grep every caller of the function you touch and fix the shared function once — one guard there is a smaller diff than one per caller, and patching only the path the ticket names leaves a sibling caller still broken.
+When an extraction, file move, or consolidation across callers would help, use **AskUser** before doing it unless the user already approved that change. Identify the current locations, the rule and its proposed owner, the affected callers, the benefit and cost, and the check that would catch a behavior change. Recommend an option and wait on the structural edit. Continue independent work. If the picker is unavailable, ask the same question in chat.
 
-Rules:
+For example, after verifying the actual paths, ask “Checkout and refund both round settlement amounts using the currency's minor unit. I recommend moving that rule from `checkout/total` and `refund/amount` into `payments/money`. Both callers would take a dependency on it. Their existing zero- and three-decimal currency cases would verify the move. Should I consolidate it?”
 
-- No abstractions that weren't explicitly requested.
-- No new dependency if it can be avoided.
-- No boilerplate nobody asked for.
-- Deletion over addition. Boring over clever. Fewest files possible.
-- Shortest working diff wins, but only once you understand the problem. The smallest change in the wrong place isn't lazy, it's a second bug.
-- Question complex requests: "Do you actually need X, or does Y cover it?"
-- Pick the edge-case-correct option when two stdlib approaches are the same size, lazy means less code, not the flimsier algorithm.
-- Mark deliberate simplifications that cut a real corner with a known ceiling (global lock, O(n²) scan, naive heuristic) with a `ponytail:` comment naming the ceiling and upgrade path.
+## Spend comments and tests where they help
 
-Not lazy about: understanding the problem (read it fully and trace the real flow before picking a rung, a small diff you don't understand is just laziness dressed up as efficiency), input validation at trust boundaries, error handling that prevents data loss, security, accessibility, the calibration real hardware needs (the platform is never the spec ideal, a clock drifts, a sensor reads off), anything explicitly requested. Lazy code without its check is unfinished: non-trivial logic leaves ONE runnable check behind, the smallest thing that fails if the logic breaks (an assert-based demo/self-check or one small test file; no frameworks, no fixtures). Trivial one-liners need no test.
+Try a clearer name or simpler branch first. Comment when a reader still needs the reason, such as a compatibility constraint or why a write must precede an acknowledgement. Remove stale narration in touched lines. Preserve required API documentation, directives, attribution, and rationale that still applies.
+
+Run the repository's required checks. Before adding a test, name a plausible failure and inspect what already catches it. Extend a nearby case or add a focused test if that failure could slip through. A mechanical rename covered by compilation and existing checks needs no new test. A one-line ownership check may need a denied-access case.

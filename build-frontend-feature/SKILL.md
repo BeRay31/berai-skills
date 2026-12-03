@@ -13,6 +13,8 @@ Use **AskUser** for one consequential gap at a time. State what the repository e
 
 ## Shape the page and interaction
 
+Before sharing a component or hook, compare its inputs, emitted actions, state owner, keyboard and focus behavior, and error recovery in each consumer. Similar markup can serve different interactions. Reuse the existing control where the contracts agree. Use clear names and simplify local branches as part of the feature. For a proposed extraction, move, or consolidation beyond the approved work, use **AskUser** with the current locations, proposed owner, affected screens, tradeoff, and interaction checks. Recommend a choice and wait before making the structural edit.
+
 For a flow with business branches, map only the combinations that change the outcome. For each, record the actor, relevant data, event or timing, expected screen, and permitted side effect. Check the current rules against the API contract, callers, and tests. For example, a wholesale order qualifies when the customer presses Submit, then the server rejects the changed quantity. Establish whether the UI should preserve the draft for correction or offer retail pricing. If the rule is open, use AskUser before choosing. Turn the agreed branches into checks for what the user sees and whether a write occurs, including a retry when relevant.
 
 - Place the page in the host's routing structure. Wire a real entry point and check direct navigation, refresh, back navigation, and access rules where they affect the task. Colocate controls used by one feature. Look through the shared registry before adding a new primitive.
@@ -21,11 +23,15 @@ For a flow with business branches, map only the combinations that change the out
 
 ## Connect data and state
 
-Trace the host's transport, route or query layer, and view before writing a new fetch. Check wire casing, nulls, error shapes, and identity. Keep server results with the host's read/cache mechanism, shareable filters in the URL where conventional, and editable drafts with the form that owns them. Derive values during rendering when possible. In React, handle user intent in event handlers, use effects to synchronize external state, and extract a hook when it clarifies ownership. Use the framework's equivalent in other stacks.
+Trace the host's transport, route or query layer, and view before writing a new fetch. Check wire casing, nulls, error shapes, and identity. Keep server results with the host's read/cache mechanism, shareable filters in the URL where conventional, and editable drafts with the form that owns them. Derive values during rendering when possible. In React, handle user intent in event handlers and use effects to synchronize external state. Use the framework's equivalent in other stacks.
 
 For a remote read, distinguish first load, successful empty result, populated result, and error with recovery. For a local filter over static data, show matches or an empty result and a way to clear the filter. During refresh, keep useful data visible when the contract permits. Bind a mutation to the submitted record and guard repeat submissions. On success, update or invalidate the affected data. On failure, preserve user input and show a retry that targets the same record. Check late responses when the user navigates, changes a filter, or switches records.
 
 ## Verify and hand off
+
+Clarify event and state names first. Comment on constraints a reader could miss, such as why focus returns to a different control after deletion. Remove stale narration in touched lines and preserve required docs, directives, attribution, and valid rationale.
+
+Inspect existing interaction tests for the user-visible failure this change could introduce. Extend a nearby case or add a focused test if the failure would otherwise pass, for example when a late save clears another record's draft. A pass-through wrapper already exercised by its consumer needs no separate test.
 
 Enter through the rendered app. Perform the action and check the resulting screen, URL or data, including persistence after refresh where relevant. Walk the consequential failure path when the operation can fail. Use the keyboard for the main flow, check focus and accessible labels, and try narrow and wide layouts. For a permission-sensitive feature, exercise a restricted user as well. Run the smallest automated checks that catch a regression and the host’s required build and CI checks. A mocked router test proves view and routing behavior within its fixture. Report browser, server, or device coverage that remains unavailable.
 
