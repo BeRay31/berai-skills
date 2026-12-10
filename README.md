@@ -76,6 +76,7 @@ The agent should ask one question at a time and give its recommended answer.
 | [create-merge-request](create-merge-request/SKILL.md) | Open a GitHub pull request or GitLab merge request with a description based on the diff, review evidence, and verification results. Requires `capture-review-evidence`, `repo-info`, and an authenticated `gh` (GitHub) or `glab` (GitLab). |
 | [resolve-merge-conflict](resolve-merge-conflict/SKILL.md) | Rebase a conflicted GitLab merge request onto its target branch, resolve conflicts, and update the MR using `glab`. |
 | [slop-slicer](slop-slicer/SKILL.md) | Split a large change into a stack of reviewable merge requests and verify each commit independently. |
+| [log-request](log-request/SKILL.md) | Turn one NiR work request (bug, feature, data fix, or ops task) into a structured ClickUp task in the NiR Dev space, after a preview and explicit confirmation. Requires the ClickUp MCP connector. |
 
 ## Build the explainer example from a local checkout
 
