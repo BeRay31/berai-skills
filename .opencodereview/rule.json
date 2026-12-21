@@ -1,0 +1,13 @@
+{
+  "include": ["**/*.md"],
+  "rules": [
+    {
+      "path": "**/SKILL.md",
+      "rule": "Review the instructions as a workflow an agent must execute. Check that frontmatter matches the skill directory, referenced scripts and resources ship with the skill, and examples use valid commands. Flag contradictory steps, missing prerequisites, and actions that exceed the user's authorization. Cite the affected step and a concrete failure."
+    },
+    {
+      "path": "**/*.md",
+      "rule": "Check changed instructions, commands, and links against the files and interfaces they describe. Report concrete failures a reader could encounter."
+    }
+  ]
+}
